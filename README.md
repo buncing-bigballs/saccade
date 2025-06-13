@@ -8,7 +8,10 @@
 ```sh
 set-executionpolicy remotesigned
 ```
-### 
+### dependencies
+
+- nodejs
+ - globals: `npm`, `pm2`, `yarn`
 
 
 ### NPM & Yarn Mirror
