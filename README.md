@@ -8,6 +8,9 @@
 ```sh
 set-executionpolicy remotesigned
 ```
+
+## For development
+
 ### dependencies
 
 - nodejs (global)

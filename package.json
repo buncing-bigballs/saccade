@@ -6,15 +6,7 @@
   "main": "main.js",
   "copyright": "anonymous@dev.lan",
   "private": true,
-  "prisma": {
-    "seed": "node prisma/seed.js"
-  },
   "dependencies": {
-    "@prisma/client": "6.9.0",
-    "cors": "^2.8.5",
-    "dotenv": "^16.5.0",
-    "express": "^5.1.0",
-    "prisma": "^6.9.0"
   },
   "devDependencies": {
     "cross-env": "^7.0.3",
