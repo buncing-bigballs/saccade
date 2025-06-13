@@ -14,11 +14,5 @@ yarn.lock
 /dist
 /test*
 /build*
-/src/static/js/frontend.min.*
-/src/prisma/*
-!/src/prisma/migrations
-!/src/prisma/data.json
-!/src/prisma/*.prisma
-!/src/prisma/seed.js
 package-lock.json
 *.swp
