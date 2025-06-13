@@ -10,8 +10,9 @@ set-executionpolicy remotesigned
 ```
 ### dependencies
 
-- nodejs
- - globals: `npm`, `pm2`, `yarn`
+- nodejs (global)
+    - environmen: `npm`, `pm2`, `yarn`
+    - development: `nexe`
 
 
 ### NPM & Yarn Mirror

@@ -1,0 +1,30 @@
+{
+  "name": "saccade",
+  "version": "0.0.1",
+  "author": "anonymous",
+  "description": "Fingerprint browser, main functions: IP proxy, Cookie isolation, random UserAgent, CSS/JS injection, batch browsing task distribution, status reporting.",
+  "main": "main.js",
+  "copyright": "anonymous@dev.lan",
+  "private": true,
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "6.9.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "prisma": "^6.9.0"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "electron": "^36.4.0",
+    "electron-builder": "^26.0.12",
+    "electron-builder-squirrel-windows": "^26.0.12",
+    "javascript-obfuscator": "^4.1.1",
+    "nodemon": "^3.1.10",
+    "webpack": "^5.99.9",
+    "webpack-cli": "^6.0.1",
+    "webpack-obfuscator": "^3.5.1"
+  }
+}
