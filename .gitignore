@@ -1,6 +1,7 @@
 **/.*
 !.env.example
 !.npmignore
+!.continue
 !.prettier*
 !.git*
 **/*.bak
