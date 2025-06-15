@@ -10,7 +10,7 @@ const webPreferences = {
 };
 
 // const taskUrl = 'https://ua.demon-666.com/';
-const taskUrl = 'https://test.lan/task?token=test';
+const taskUrl = 'https://dev.lan/task?token=test';
 
 // const proxyRules = "socks5://192.168.2.1:20170";
 const proxyRules = null;

@@ -14,7 +14,7 @@ set-executionpolicy remotesigned
 ### dependencies
 
 - nodejs (global)
-    - environmen: `npm`, `pm2`, `yarn`
+    - environment: `npm`, `yarn`
     - development: `nexe`
 
 
