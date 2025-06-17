@@ -1,63 +1,116 @@
-const path = require('path');
-const { app, Menu, BrowserWindow, session } = require('electron');
+// src/main.js
+const { app, Menu, BrowserWindow, session, ipcMain } = require('electron');
+const { readFileSync, existsSync, writeFileSync } = require('fs');
+const { join, dirname } = require('path');
+process.env.API_BASE = process.env.API_BASE ?? 'https://dev.lan/';
+process.env.API_TOKEN = process.env.API_TOKEN ?? 'TEST';
+
+let envFile = '.env';
+if (process.env.NODE_ENV === 'development') envFile += '.development';
+
+let envPath = join(dirname(process.execPath), envFile);
+if (!existsSync(envPath)) envPath = join(__dirname, envFile);
+if (!existsSync(envPath)) {
+    writeFileSync(envPath, [
+        `API_BASE = '${process.env.API_BASE}'`,
+        `API_TOKEN = '${process.env.API_TOKEN}'`,
+    ].join('\n'), 'utf-8');
+}
+
+require("dotenv").config({ path: envPath });
+
+
+const icon = join(__dirname, 'favicon.ico');
+// 禁用默认指纹特征
 const webPreferences = {
+    preload: join(__dirname, 'js/index.js'),
     nodeIntegration: true,
     contextIsolation: false,
     enableRemoteModule: true,
-    allowRunningInsecureContent: false,
+    allowRunningInsecureContent: true,
     experimentalFeatures: true,
-    sandbox: true
-};
+    // nodeIntegration: false,
+    // contextIsolation: true,
 
-// const taskUrl = 'https://ua.demon-666.com/';
-const taskUrl = 'https://dev.lan/task?token=test';
+    sandbox: false,
+    webSecurity: true,
+    defaultEncoding: 'utf-8',
+    // 禁用可识别的浏览器特性
+    webgl: false,
+    webaudio: false,
+    webviewTag: true,
+    enableWebSQL: false
+}
 
-// const proxyRules = "socks5://192.168.2.1:20170";
-const proxyRules = null;
+// 指纹反制脚本示例
+const fingerprintMitigations = readFileSync(join(__dirname, 'js', 'fingerprintMitigations.js'), 'utf-8');
+const mainInject = [
+    '(supported=>{',
+    '   if (!supported)return;',
+    `   const { ipcRenderer } = require('electron');`,
+    `   ipcRenderer.send('setSize',screen.availWidth,screen.availHeight);`,
+    `   window.onkeyup = e => {`,
+    `       if(e.key === 'F12'){`,
+    `           ipcRenderer.send('devtools');`,
+    `           e.preventDefault();`,
+    `           return false`,
+    `       }`,
+    `   }`,
+    `})(typeof require === 'function');`
 
-// const partition = 'cookiePartition';
-const partition = null;
+].join('\n');
 
-app.whenReady().then(async () => {
-    const mainWindow = new BrowserWindow({
-        width: 1440,
-        height: 960,
+
+
+app.on('web-contents-created', (event, contents) => {
+    contents.on('did-frame-finish-load', (event, isMainFrame) => {
+        contents.executeJavaScript(fingerprintMitigations);
+    });
+});
+process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = "true";
+app.whenReady().then(() => {
+
+    createWindow()
+    createWindow()
+
+});
+
+function createWindow() {
+    const win = new BrowserWindow({
         minWidth: 800,
         minHeight: 600,
         webPreferences,
         autoHideMenuBar: true,
         menuBarVisible: false,
+        icon
+    });
+    const { webContents } = win;
+    ipcMain.on('setSize', (event, width, height) => {
+        win.setPosition(0, 0);
+        win.setSize(width, height)
     });
 
-    mainWindow.maximize();
+    ipcMain.on('devtools', () => {
+        if (process.env.NODE_ENV !== 'development') return;
+        if (webContents.isDevToolsOpened()) webContents.closeDevTools();
+        else webContents.openDevTools();
+    });
     Menu.setApplicationMenu(null);
+    // 注入反制脚本
 
-    if (proxyRules) {
-        console.log('proxyRules', proxyRules);
-        await mainWindow.webContents.session.setProxy({ proxyRules });
-        console.log('proxy success');
-    }
+    webContents.on('did-finish-load', () => {
+        webContents.executeJavaScript(mainInject)
+    })
 
-    // await mainWindow.webContents.session.setProxy({
-    //     pacScript: `file://${path.join(__dirname, 'test/pacfile.js')}`
-    // });
 
-    // 创建隔离的会话分区
-    if (partition) {
-        const ses = session.fromPartition(partition);
-        console.log('session', ses);
-        // 在渲染进程中设置 Cookie 分区
-        mainWindow.webContents.session.setSpellCheckProvider(partition, {
-            spellCheck: (text) => {
-                // 自定义的 Cookie 分区逻辑
-                // 可以根据自己的需求进行处理
-                console.log('spellCheck', text);
-                return true
-            }
-        });
-    }
+    // session.setAllowNTLMCredentialsForInsecureDomains(false);
+    // session.setUseNodeEnvironment(false);
 
-    console.log('load', taskUrl);
-    // mainWindow.loadURL(taskUrl);
-    mainWindow.loadURL('about:blank');
-}) 
+    // 清理会暴露指纹的缓存
+    session.defaultSession.on('will-download', (event, item) => {
+        item.setSavePath(app.getPath('temp')) // 使用临时录
+    })
+    // win.maximize();
+    win.loadFile('./index.html');
+
+} 
