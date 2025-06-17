@@ -1,0 +1,8 @@
+<service>
+  <id>SaccadeService</id>
+  <name>Big Ball Saccade</name>
+  <description>Big Ball Saccade Servic</description>
+  <executable>%BASE%/saccade.exe</executable>
+  <arguments></arguments>
+  <workingdirectory>.</workingdirectory>
+</service>
