@@ -13,6 +13,7 @@ yarn.lock
 /*.zip
 /*.tgz
 /dist
+/out
 /test*
 /build*
 package-lock.json

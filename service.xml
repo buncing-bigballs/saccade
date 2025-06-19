@@ -1,5 +1,5 @@
 <service>
-  <id>SaccadeService</id>
+  <id>Saccade Service</id>
   <name>Big Ball Saccade</name>
   <description>Big Ball Saccade Servic</description>
   <executable>%BASE%/saccade.exe</executable>

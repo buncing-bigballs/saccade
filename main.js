@@ -3,44 +3,44 @@
 const { spawn, exec } = require('child_process');
 const { existsSync } = require('fs');
 const { join, dirname } = require('path');
-const { app, dialog, session } = require('electron');
-const { env } = process;
-env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+const { app, dialog } = require('electron');
+const config = {
+    url: 'https://dev.lan/static/scene.json',
+    startup: true
+};
 
-env.ELECTRON_DISABLE_SECURITY_WARNINGS = "true";
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = "true";
 let ROOT_DIR = dirname(process.execPath);
-let envFile = '.env';
-if (env.NODE_ENV === 'development') {
-    envFile += '.development';
+let envFile = 'config.json';
+if (process.env.NODE_ENV === 'development') {
+    envFile += 'config.dev.json';
     ROOT_DIR = __dirname;
 }
+
 let envPath = join(ROOT_DIR, envFile);
-if (existsSync(envPath)) require("dotenv").config({ path: envPath });
+if (existsSync(envPath)) Object.assign(config, require(envPath));
 
-env.API_BASE = env.API_BASE ?? 'https://dev.lan';
-env.API_TOKEN = env.API_TOKEN ?? 'TEST';
-env.START_UP = env.START_UP ?? true;
-
-// 通过证书错误事件处理信任自签名证书
 app.on('certificate-error', (event, webContents, url, error, certificate, callback) => {
     event.preventDefault()
-    callback(true) // 信任证书
+    callback(true)
 });
 
 app.whenReady().then(() => {
     const engine = new Engine();
-    engine.load(`${env.API_BASE}/static/scene.json`);
+    engine.load(config.url);
 });
 
 class Engine {
     constructor() {
+        this.config = config;
         this.events = {
             init: [],
             load: [],
             quit: [],
         };
         this.icon = join(ROOT_DIR, 'favicon.ico');
-        this.checkService(env.START_UP);
+        this.checkService();
     }
 
     async fetch(url, options = {}) {
@@ -145,7 +145,7 @@ class Engine {
         return this;
     }
 
-    async checkService(startup) {
+    async checkService() {
         const execeFile = join(ROOT_DIR, 'saccade.exe');
         if (!existsSync(execeFile)) return;
         process.chdir(ROOT_DIR);
@@ -154,7 +154,7 @@ class Engine {
         await this.execute(cmd, ['status'], options, (data) => {
             status = data;
         });
-        if (startup) {
+        if (config.startup) {
             if (status === 'NonExistent') this.execute(cmd, ['install'], options);
         } else if (status !== 'NonExistent') this.execute(cmd, ['uninstall'], options);
     }

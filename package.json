@@ -7,20 +7,15 @@
   "copyright": "anonymous@dev.lan",
   "private": true,
   "scripts": {
-    "dev": "cross-env NODE_ENV=development electron ."
+    "dev": "cross-env NODE_ENV=development electron .",
+    "build": "electron-forge make"
   },
-  "dependencies": {
-    "dotenv": "^16.5.0"
-  },
+  "dependencies": {},
   "devDependencies": {
+    "@electron-forge/cli": "^7.8.1",
+    "@electron-forge/maker-squirrel": "^7.8.1",
     "cross-env": "^7.0.3",
     "electron": "^36.4.0",
-    "electron-builder": "^26.0.12",
-    "electron-builder-squirrel-windows": "^26.0.12",
-    "javascript-obfuscator": "^4.1.1",
-    "nodemon": "^3.1.10",
-    "webpack": "^5.99.9",
-    "webpack-cli": "^6.0.1",
-    "webpack-obfuscator": "^3.5.1"
+    "electron-builder": "^26.0.12"
   }
 }
