@@ -3,9 +3,10 @@
 const { spawn, exec } = require('child_process');
 const { existsSync } = require('fs');
 const { join, dirname } = require('path');
-const { app, dialog } = require('electron');
+const { app, dialog, nativeTheme, protocol } = require('electron');
 const config = {
     url: 'https://dev.lan/static/scene.json',
+    timeout: 30,
     startup: true
 };
 
@@ -21,14 +22,34 @@ if (process.env.NODE_ENV === 'development') {
 let envPath = join(ROOT_DIR, envFile);
 if (existsSync(envPath)) Object.assign(config, require(envPath));
 
-app.on('certificate-error', (event, webContents, url, error, certificate, callback) => {
-    event.preventDefault()
-    callback(true)
-});
-
+protocol.registerSchemesAsPrivileged([{
+    scheme: 'saccade',
+    privileges: {
+        standard: true,
+        secure: true,
+        supportFetchAPI: true
+    }
+}, {
+    scheme: 'file',
+    privileges: {
+        standard: true,
+        secure: true,
+        supportFetchAPI: true
+    }
+}
+]);
 app.whenReady().then(() => {
+    nativeTheme.themeSource = 'system';
     const engine = new Engine();
-    engine.load(config.url);
+    engine.load(config.url).then(({ scene = {}, scripts = {} }) => {
+        engine.files = scene.files ?? {};
+        engine.images = scene.images ?? [];
+        engine.setScripts(scripts ?? {});
+        engine.dispatch('load');
+    }).catch(message => {
+        engine.showMessage(message);
+        engine.quit();
+    });
 });
 
 class Engine {
@@ -39,6 +60,7 @@ class Engine {
             load: [],
             quit: [],
         };
+        this.__TIMEOUT = config.timeout *1e3;
         this.icon = join(ROOT_DIR, 'favicon.ico');
         this.checkService();
     }
@@ -49,35 +71,35 @@ class Engine {
     showMessage(message, options = {}) {
         const {
             type = 'info',
-            title = '系统提示',
+            title = 'Warning',
             buttons = ['OK']
         } = options;
         dialog.showMessageBoxSync({
-            message, title, type, icon: this.icon, buttons
+            message, title, type, icon: this.icon, buttons,
         });
     }
     quit() {
         this.dispatch('quit');
         process.exit(0);
     }
-    async load(url) {
-        let onError = (message = `Error: ${url}`) => {
-            this.showMessage(message);
-            this.quit();
-        }
-        const res = await this.fetch(url);
-        if (!res.ok) return onError(res.statusText);
-        try {
-            const data = await res.json();
-            if (data?.scripts instanceof Object) {
-                // console.log(data);
-                this.setScripts(data.scripts);
-                this.dispatch('load');
-            } else onError('加载脚本失败');
-
-        } catch (err) {
-            onError(err.message);
-        }
+    load(url, signal) {
+        return new Promise(async (resolve, reject) => {
+            let startTime = Date.now();
+            let timer = setInterval(() => {
+                if (Date.now() - startTime > this.__TIMEOUT) {
+                    clearInterval(timer);
+                    reject('The connection has timed out');
+                }
+            }, 500);
+            const res = await this.fetch(url, { signal });
+            if (!res.ok) return reject(res.statusText);
+            clearInterval(timer);
+            try {
+                resolve(await res.json());
+            } catch (err) {
+                reject(err.message);
+            }
+        });
     }
     on(type, handler) {
         if (this.events instanceof Object && type in this.events) {

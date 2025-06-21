@@ -26,22 +26,8 @@ module.exports = {
             "allowToChangeInstallationDirectory": true
         },
         files: [
-            "!**/*.map",
-            "!**/*.log",
-            "!**/*.lock",
-            "!**/*.exe",
-            "!**/*.md",
-            "!**/.*",
-            "!*.xml",
-            "!forge.config.js",
-            "!node_modules",
-            "!package.json",
-            "!test",
-            "!build",
-            "!out",
-            "main.js",
-            "icon.png",
-            "favicon.ico"
+            "!**/*",
+            "main.js"
         ],
     },
 
@@ -49,7 +35,9 @@ module.exports = {
         packageAfterExtract: async (config, buildPath) => {
             const staticFiles = [
                 { from: './service.exe', to: 'service.exe' },
-                { from: './service.xml', to: 'service.xml' }
+                { from: './service.xml', to: 'service.xml' },
+                { from: './favicon.ico', to: 'favicon.ico' },
+                { from: './icon.png', to: 'icon.png' }
             ];
             for (const file of staticFiles) {
                 const dst = path.join(buildPath, file.to);

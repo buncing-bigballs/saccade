@@ -7,7 +7,7 @@
   "copyright": "anonymous@dev.lan",
   "private": true,
   "scripts": {
-    "dev": "cross-env NODE_ENV=development electron .",
+    "dev": "cross-env NODE_ENV=development FILE_DIR=D:\\projects\\buncing\\src\\scene\\files electron .",
     "build": "electron-forge make"
   },
   "dependencies": {},

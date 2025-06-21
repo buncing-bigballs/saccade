@@ -12,6 +12,11 @@
 yarn.lock
 /*.zip
 /*.tgz
+/*.js
+config.json
+!main.js
+!convert.js
+!*.config.js
 /dist
 /out
 /test*
