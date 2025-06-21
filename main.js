@@ -6,7 +6,7 @@ const { join, dirname } = require('path');
 const { app, dialog, nativeTheme, protocol } = require('electron');
 const config = {
     url: 'https://dev.lan/static/scene.json',
-    timeout: 30,
+    timeout: 20,
     startup: true
 };
 
