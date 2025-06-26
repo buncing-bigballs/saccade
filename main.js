@@ -47,6 +47,7 @@ app.whenReady().then(() => {
         engine.setScripts(scripts ?? {});
         engine.dispatch('load');
     }).catch(message => {
+        console.log(message);
         engine.showMessage(message);
         engine.quit();
     });
@@ -69,6 +70,7 @@ class Engine {
         return await fetch(url, { ...options });
     }
     showMessage(message, options = {}) {
+        if ( typeof message === 'object')message = JSON.stringify(message);
         const {
             type = 'info',
             title = 'Warning',
@@ -97,6 +99,7 @@ class Engine {
             try {
                 resolve(await res.json());
             } catch (err) {
+                console.log(err);
                 reject(err.message);
             }
         });
