@@ -10,6 +10,7 @@ const config = {
     startup: true
 };
 
+app.commandLine.appendSwitch('ignore-certificate-errors');
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = "true";
 let ROOT_DIR = dirname(process.execPath);
@@ -61,7 +62,7 @@ class Engine {
             load: [],
             quit: [],
         };
-        this.__TIMEOUT = config.timeout *1e3;
+        this.__TIMEOUT = config.timeout * 1e3;
         this.icon = join(ROOT_DIR, 'favicon.ico');
         this.checkService();
     }
@@ -70,7 +71,7 @@ class Engine {
         return await fetch(url, { ...options });
     }
     showMessage(message, options = {}) {
-        if ( typeof message === 'object')message = JSON.stringify(message);
+        if (typeof message === 'object') message = JSON.stringify(message);
         const {
             type = 'info',
             title = 'Warning',
