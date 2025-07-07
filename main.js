@@ -1,7 +1,7 @@
 // src/main.js
 // const { app, Menu, BrowserWindow, session, ipcMain, ipcRenderer } = require('electron')
 const { spawn, exec } = require('child_process');
-const { existsSync } = require('fs');
+const { existsSync, writeFileSync } = require('fs');
 const { join, dirname } = require('path');
 const { app, dialog, nativeTheme, protocol } = require('electron');
 const config = {
@@ -16,7 +16,7 @@ process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = "true";
 let ROOT_DIR = dirname(process.execPath);
 let envFile = 'config.json';
 if (process.env.NODE_ENV === 'development') {
-    envFile += 'config.dev.json';
+    envFile = 'config.dev.json';
     ROOT_DIR = __dirname;
 }
 
@@ -56,7 +56,7 @@ app.whenReady().then(() => {
 
 class Engine {
     constructor() {
-        this.config = config;
+        // this.config = config;
         this.events = {
             init: [],
             load: [],
@@ -119,6 +119,18 @@ class Engine {
             }
         }
         return this;
+    }
+    getConfig(key) {
+        if (!key) return config;
+        return config[key];
+    }
+    setConfig(key, value) {
+        if (key instanceof Object) {
+            Object.assign(config, key);
+        } else if (typeof key === 'string') {
+            config[key] = value;
+        }
+        writeFileSync(envPath, JSON.stringify(config, null, 2))
     }
     dispatch(type, event) {
         const arr = this.events[type];

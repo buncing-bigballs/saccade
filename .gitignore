@@ -22,4 +22,5 @@ config.json
 /test*
 /build*
 package-lock.json
+*.dev.json
 *.swp
