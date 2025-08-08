@@ -2,6 +2,7 @@
 !.env.example
 !.npmignore
 !.continue
+!.vscode
 !.prettier*
 !.git*
 **/*.bak
@@ -22,5 +23,6 @@ config.json
 /test*
 /build*
 package-lock.json
+service.xml
 *.dev.json
 *.swp

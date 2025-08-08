@@ -5,15 +5,16 @@ const { existsSync, writeFileSync } = require('fs');
 const { join, dirname } = require('path');
 const { app, dialog, nativeTheme, protocol } = require('electron');
 const config = {
+    id: 0,
     url: 'https://dev.lan/static/scene.json',
     timeout: 20,
     startup: true
 };
-
+const DEFAULT_SERVICE_ID = 'Saccade-Service';
 app.commandLine.appendSwitch('ignore-certificate-errors');
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = "true";
-let ROOT_DIR = dirname(process.execPath);
+let ROOT_DIR = process.env.SACCADE_DIR ??  dirname(process.execPath);
 let envFile = 'config.json';
 if (process.env.NODE_ENV === 'development') {
     envFile = 'config.dev.json';
@@ -48,8 +49,8 @@ app.whenReady().then(() => {
         engine.setScripts(scripts ?? {});
         engine.dispatch('load');
     }).catch(message => {
-        console.log(message);
-        engine.showMessage(message);
+        console.log('app.ready.error.message', message);
+        // engine.showMessage(message);
         engine.quit();
     });
 });
@@ -60,6 +61,7 @@ class Engine {
         this.events = {
             init: [],
             load: [],
+            create: [],
             quit: [],
         };
         this.__TIMEOUT = config.timeout * 1e3;
@@ -184,29 +186,56 @@ class Engine {
     }
 
     async checkService() {
-        const execeFile = join(ROOT_DIR, 'saccade.exe');
-        if (!existsSync(execeFile)) return;
-        process.chdir(ROOT_DIR);
-        const options = {};
-        let status, cmd = './service.exe';
-        await this.execute(cmd, ['status'], options, (data) => {
-            status = data;
-        });
-        if (config.startup) {
-            if (status === 'NonExistent') this.execute(cmd, ['install'], options);
-        } else if (status !== 'NonExistent') this.execute(cmd, ['uninstall'], options);
+        if (process.platform === 'win32') {
+            const executeFile = 'service.exe';
+            const executePath = join(ROOT_DIR, executeFile);
+            if (!existsSync(executePath)) return;
+            process.chdir(ROOT_DIR);
+            const options = {
+                shell: true
+            };
+            let status;
+            await this.execute(executePath, ['status'], options, (data) => {
+                status = data;
+            });
+            if (status !== 'NonExistent') await this.execute(executePath, ['uninstall'], options);
+            this.writeServiceXML(executeFile);
+
+            await this.execute(executePath, ['status'], options, (data) => {
+                status = data;
+            });
+
+            if (config.startup) {
+                if (status === 'NonExistent') this.execute(executePath, ['install'], options);
+            } else if (status !== 'NonExistent') this.execute(executePath, ['uninstall'], options);
+        } else {
+            // for linux
+        }
+    }
+    writeServiceXML(executeFile = 'saccade.exe', workdir = '.') {
+        let content = [
+            '<service>',
+            `\t<id>${DEFAULT_SERVICE_ID}-${config.id}</id>`,
+            `\t<name>Big Ball Saccade (${config.id})</name>`,
+            `\t<description>Big Ball Saccade Service User (id: ${config.id})</description>`,
+            `\t<executable>%BASE%/${executeFile}</executable>`,
+            `\t<arguments>${config.startArgs ?? ''}</arguments>`,
+            `\t<workingdirectory>${workdir}</workingdirectory>`,
+            '</service>'
+        ].join('\n');
+        writeFileSync(join(ROOT_DIR, 'service.xml'), content);
     }
     execute(cmd, args, options = {}, cb, ignoreLogs) {
         if (typeof options === 'function') {
             ignoreLogs = cb, cb = options, options = {};
         }
-        if (!options.cwd) options.cwd = path.join(__dirname, '..');
+        if (!options.cwd) options.cwd = join(__dirname, '..');
         if (!options.env) options.env = process.env;
         if (cb === true) {
             ignoreLogs = true;
             cb = null;
         }
-        options.env.NODE_PATH = path.join(__dirname, '..', '..', 'node_modules');
+        options.env.NODE_PATH = join(__dirname, '..', '..', 'node_modules');
 
         return new Promise((resolve) => {
             if (args instanceof Array) {

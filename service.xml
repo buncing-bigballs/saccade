@@ -1,8 +1,8 @@
 <service>
-  <id>Saccade Service</id>
-  <name>Big Ball Saccade</name>
-  <description>Big Ball Saccade Servic</description>
-  <executable>%BASE%/saccade.exe</executable>
-  <arguments></arguments>
-  <workingdirectory>.</workingdirectory>
+	<id>Saccade-Service-2</id>
+	<name>Big Ball Saccade (2)</name>
+	<description>Big Ball Saccade Service User (id: 2)</description>
+	<executable>%BASE%/service.exe</executable>
+	<arguments></arguments>
+	<workingdirectory>.</workingdirectory>
 </service>

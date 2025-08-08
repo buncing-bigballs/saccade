@@ -12,6 +12,11 @@ async function mkdirRecursive(dirPath) {
         if (err.code !== "EEXIST" && err.code !== "EPERM") console.log(err);
     }
 }
+const config = {
+    productName: 'big-ball-saccade',
+    authors: 'anonymous',
+    description: 'Big Ball Saccade'
+}
 module.exports = {
     packagerConfig: {
         asar: true,
@@ -51,12 +56,12 @@ module.exports = {
     makers: [
         {
             name: '@electron-forge/maker-squirrel',
-            config: {
-                productName: 'big-ball-saccade',
-                authors: 'anonymous',
-                description: 'Big Ball Saccade'
-            }
-        }
+            config
+        },
+        {
+            name: '@electron-forge/maker-deb',
+            config,
+        },
     ],
     plugins: [
 
